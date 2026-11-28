@@ -1,6 +1,6 @@
 /* Service worker: caches the app shell so the game works offline.
    Bump VERSION whenever you change any file so players get the update. */
-const VERSION = 'v2';
+const VERSION = 'v4';
 const CACHE = 'pixel-ant-parade-' + VERSION;
 const SHELL = [
   './', './index.html', './css/style.css', './js/levels.js', './js/game.js', './js/pwa.js',

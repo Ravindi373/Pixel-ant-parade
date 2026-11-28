@@ -21,7 +21,7 @@ function start(i){
   const cs=Math.min(320/cols,250/rows);
   S={i,L,g,rows,cols,res:g.map(r=>r.map(()=>false)),columns,slots:Array(L.s).fill(null),ants:[],state:'play',cs,ox:(W-cs*cols)/2,oy:15+(250-cs*rows)/2,chk:0};
   conf=[];hideOv();msg.textContent='Tap a box to send ants!';
-  chips.textContent='Level '+(i+1)+' / '+LV.length+(i<10?' (Easy)':i<40?' (Medium)':i<100?' (Hard)':' (Expert)');try{localStorage.setItem('antlvl',i)}catch(e){}
+  chips.textContent='Level '+(i+1);
 }
 const slotX=k=>W/S.slots.length*(k+.5),SY=342;
 function target(color,fx,fy){
@@ -111,11 +111,10 @@ const chips=document.getElementById('chips');
 document.getElementById('rs').onclick=()=>start(S.i);
 let t0=performance.now();
 function loop(t){const dt=Math.min((t-t0)/1000,.05);t0=t;update(dt);draw(dt);requestAnimationFrame(loop)}
-let first=0;try{first=Math.min(LV.length-1,+localStorage.getItem('antlvl')||0)}catch(e){}
-start(first);requestAnimationFrame(loop);
+start(0);requestAnimationFrame(loop);
 
 /* ---------- overlays: win / fail / finished ---------- */
-const ov=document.getElementById('ov');
+function ovEl(){return document.getElementById('ov')}
 function showOv(icon,title,text,b1,f1,b2,f2){
   document.getElementById('ovI').textContent=icon;
   document.getElementById('ovT').textContent=title;
@@ -123,15 +122,47 @@ function showOv(icon,title,text,b1,f1,b2,f2){
   const x=document.getElementById('ovB'),y=document.getElementById('ovB2');
   x.textContent=b1;x.onclick=f1;
   y.hidden=!b2;if(b2){y.textContent=b2;y.onclick=f2}
-  ov.classList.remove('hidden');x.focus();
+  ovEl().classList.remove('hidden');x.focus();
 }
-function hideOv(){ov.classList.add('hidden')}
+function hideOv(){ovEl().classList.add('hidden')}
 function onWin(){
+  setProg(S.i+1);
   if(S.i===LV.length-1)
-    showOv('🏆','You finished the game!','All '+LV.length+' levels are complete. The colony is proud of you.','Play again',()=>start(0),'Replay last level',()=>start(S.i));
+    showOv('🏆','You finished the game!','All '+LV.length+' levels are complete. The colony is proud of you.','Road map',showMap,'Replay last level',()=>start(S.i));
   else
-    showOv('🎉','Congratulations!','Level '+(S.i+1)+' complete.','Next level',()=>start(S.i+1),'Replay',()=>start(S.i));
+    showOv('🎉','Congratulations!','Level '+(S.i+1)+' complete.','Next level',()=>start(S.i+1),'Road map',showMap);
 }
 function onLose(){
-  showOv('🐜','Level failed','The ants got stuck. Try a different tap order.','Retry',()=>start(S.i));
+  showOv('🐜','Level failed','The ants got stuck. Try a different tap order.','Retry',()=>start(S.i),'Road map',showMap);
 }
+
+/* ---------- road map: levels unlock one by one ---------- */
+function getProg(){try{return Math.min(LV.length,+localStorage.getItem('antprog')||0)}catch(e){return 0}}
+function setProg(n){try{if(n>getProg())localStorage.setItem('antprog',n)}catch(e){}}
+function go(i){
+  document.getElementById('map').hidden=true;
+  document.getElementById('game').hidden=false;
+  start(i);
+}
+function showMap(){
+  hideOv();
+  document.getElementById('game').hidden=true;
+  const m=document.getElementById('map'),road=document.getElementById('road'),p=getProg(),N=LV.length,GAP=78;
+  m.hidden=false;
+  document.getElementById('prog2').textContent='Completed '+p+' of '+N;
+  let pts=[],nodes='';
+  for(let i=0;i<N;i++){
+    const x=50+Math.sin(i*.9)*30,y=(N-1-i)*GAP+44;
+    pts.push(x.toFixed(1)+','+y);
+    const st=i<p?'done':i==p?'cur':'lock';
+    nodes+='<button class="node '+st+'" style="left:'+x.toFixed(1)+'%;top:'+y+'px" data-i="'+i+'"'+(st=='lock'?' disabled':'')+
+      ' aria-label="Level '+(i+1)+(st=='done'?', completed':st=='lock'?', locked':'')+'">'+(i+1)+(st=='done'?'<b>✓</b>':st=='lock'?'<b>🔒</b>':'')+'</button>';
+  }
+  const H=N*GAP+60;
+  road.style.height=H+'px';
+  road.innerHTML='<svg viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+pts.join(' ')+'"/></svg>'+nodes;
+  road.onclick=e=>{const b=e.target.closest('.node');if(b&&!b.disabled)go(+b.dataset.i)};
+  const t=road.querySelector('.cur')||road.querySelector('.node');
+  if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'});
+}
+document.getElementById('mp').onclick=showMap;

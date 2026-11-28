@@ -19,16 +19,27 @@
   <img src="assets/logo.svg" alt="Pixel Ant Parade logo">
   <h1>Pixel Ant Parade</h1>
   <div class="track"><i id="prog"></i></div>
-  <small>Loading…</small>
+  <small id="lt">Loading…</small>
+  <button class="b go" id="play" hidden>Play</button>
 </div>
 
+<main id="game" hidden>
 <header><img src="assets/logo.svg" alt=""><h1>Pixel Ant Parade</h1></header>
 <div id="chips"></div>
 <canvas id="c"></canvas>
 <div id="bar">
   <button class="b alt" id="rs">Restart</button>
   <span id="msg"></span>
+  <button class="b" id="mp">Map</button>
 </div>
+</main>
+
+<section id="map" hidden>
+  <header><img src="assets/logo.svg" alt=""><h1>Road map</h1></header>
+  <p id="prog2"></p>
+  <div id="road"></div>
+</section>
+
 <div id="pwa" hidden>
   <button class="b" id="inst">Install app</button>
   <small id="ios" hidden>On iPhone: tap Share, then Add to Home Screen.</small>
@@ -50,7 +61,7 @@
 (function(){
   var p=document.getElementById('prog'),l=document.getElementById('load'),v=0;
   var t=setInterval(function(){v+=12+Math.random()*10;p.style.width=Math.min(v,100)+'%';
-    if(v>=100){clearInterval(t);setTimeout(function(){l.classList.add('done')},300)}},180);
+    if(v>=100){clearInterval(t);document.getElementById('lt').hidden=true;var b=document.getElementById('play');b.hidden=false;b.focus();b.onclick=function(){l.classList.add('done');showMap()}}},180);
 })();
 </script>
 <script src="js/pwa.js"></script>

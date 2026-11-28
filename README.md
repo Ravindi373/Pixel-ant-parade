@@ -9,7 +9,7 @@ Tap a box to send its ants to the picture. Ants carry away blocks of their own c
 - Loading screen with logo and name
 - 150 generated levels (13 patterns, 6 shapes, 4 to 8 colors per level)
 - Easy (1-10), Medium (11-40), Hard (41-100), Expert (101-150)
-- No level picker: levels unlock one at a time, and **Next level** appears only after you complete a level
+- Road map after loading: levels unlock one at a time (done = green, current = yellow, locked = gray). **Next level** and **Road map** buttons appear only after you complete a level, and a fail gives **Retry** and **Road map**
 - Congratulations screen with **Next level**, fail screen with **Retry**, and a finish screen after level 150
 - Progress saved in the browser
 - Installable PWA: works offline, has an install button, and runs full screen from the home screen

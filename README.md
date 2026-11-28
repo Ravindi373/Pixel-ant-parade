@@ -65,12 +65,15 @@ git push -u origin main
 ```
 Then in the repo go to **Settings > Pages** and set the source to **GitHub Actions**. Your game goes live at `https://YOUR-USER.github.io/pixel-ant-parade/`.
 
+## Version number
+The version shows at the bottom of the game (for example **Version 1.0**). It updates by itself: every commit you push adds 0.5, so it goes 1.0, 1.5, 2.0, 2.5, 3.0 and so on. The GitHub Actions workflow works it out during deploy and also refreshes the offline cache, so you never edit the version or `sw.js` by hand. `js/version.js` only holds a placeholder for local testing.
+
 ## Tuning difficulty
 Edit the level object in `js/levels.js` (`s` slots, `c` box columns, `m` max ants per box, `h` hidden boxes, `pf` color mixing).
 
 ## PWA notes
 - PWAs need HTTPS (GitHub Pages provides it) or `localhost`. Opening `index.html` from a file will not install.
-- After changing any file, bump `VERSION` in `sw.js` so players receive the update.
+- The cache version is updated automatically on every deploy, so players receive each update.
 - Check it: open Chrome DevTools > Application > Manifest and Service Workers, or run a Lighthouse audit.
 - Android Chrome shows the **Install app** button. On iPhone use Share > Add to Home Screen.
 

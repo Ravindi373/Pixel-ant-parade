@@ -14,6 +14,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set version (+0.5 for every commit)
+        run: |
+          FIRST=$(git log --diff-filter=A --format=%H -- js/version.js | tail -1)
+          N=$(git rev-list --count "${FIRST}..HEAD")
+          VER=$(awk -v n="$N" 'BEGIN{printf "%.1f", 1.0 + 0.5 * n}')
+          echo "var APP_VERSION = '$VER';" > js/version.js
+          sed -i "s/const VERSION = '[^']*'/const VERSION = 'v$VER'/" sw.js
+          echo "Version $VER"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

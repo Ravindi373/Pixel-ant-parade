@@ -42,3 +42,4 @@ canvas{width:min(100vw,360px);height:auto;touch-action:manipulation;background:v
 .node.cur{background:#ffd60a;color:#3a2f00;box-shadow:0 0 0 6px #ffd60a66;width:62px;height:62px;font-size:20px}
 .node.lock{background:#8e8ea0;color:#fff;cursor:not-allowed;opacity:.8}
 .node:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+#ver{margin:4px 0 16px;font-size:13px;opacity:.7;text-align:center}

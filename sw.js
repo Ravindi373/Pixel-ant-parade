@@ -3,7 +3,7 @@
 const VERSION = 'v6';
 const CACHE = 'pixel-ant-parade-' + VERSION;
 const SHELL = [
-  './', './index.html', './css/style.css', './js/levels.js', './js/game.js', './js/pwa.js',
+  './', './index.html', './css/style.css', './js/levels.js', './js/game.js', './js/version.js', './js/pwa.js',
   './manifest.webmanifest', './assets/logo.svg', './assets/icon-192.png',
   './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'
 ];

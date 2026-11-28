@@ -2,6 +2,30 @@
 
 A colorful ant-and-pixel-art puzzle with 2000 levels, built with plain HTML, CSS and JavaScript (no build step).
 
+## Play now
+**https://ravindi373.github.io/Pixel-ant-parade/**
+
+Open the link on your phone, tablet or computer. No download from a store is needed.
+
+## Add the game to your home screen
+
+### Android (Chrome)
+1. Open https://ravindi373.github.io/Pixel-ant-parade/ in **Chrome**.
+2. Tap the **Install app** button shown in the game. If you do not see it, tap the **three dots** menu in the top right, then choose **Install app** (or **Add to Home screen**).
+3. Tap **Install**.
+
+The Pixel Ant Parade icon appears on your home screen. It opens full screen and works offline after the first load.
+
+### iPhone and iPad (Safari)
+1. Open https://ravindi373.github.io/Pixel-ant-parade/ in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up).
+3. Scroll down and tap **Add to Home Screen**.
+4. Tap **Add**.
+
+The Pixel Ant Parade icon appears on your home screen. It opens full screen and works offline after the first load.
+
+Tip: open the game from the home screen icon after installing, because progress is saved separately for the browser and the installed app.
+
 ## How to play
 Tap a box to send its ants to the picture. Ants carry away blocks of their own color, but only blocks on the outside edge. Only a few boxes can work at once, so choose the tap order carefully. Clear the whole picture to win. If the ants get stuck, tap **Retry**.
 

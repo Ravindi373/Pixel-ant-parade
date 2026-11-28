@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Ant Parade</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2b1b3d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ant Parade">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="load">
+  <img src="assets/logo.svg" alt="Pixel Ant Parade logo">
+  <h1>Pixel Ant Parade</h1>
+  <div class="track"><i id="prog"></i></div>
+  <small>Loading…</small>
+</div>
+
+<header><img src="assets/logo.svg" alt=""><h1>Pixel Ant Parade</h1></header>
+<div id="chips"></div>
+<canvas id="c"></canvas>
+<div id="bar">
+  <button class="b alt" id="rs">Restart</button>
+  <span id="msg"></span>
+  <button class="b go" id="nx">Next</button>
+</div>
+<div id="pwa" hidden>
+  <button class="b" id="inst">Install app</button>
+  <small id="ios" hidden>On iPhone: tap Share, then Add to Home Screen.</small>
+</div>
+
+<div id="ov" class="ov hidden" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="i" id="ovI"></div>
+    <h2 id="ovT"></h2>
+    <p id="ovP"></p>
+    <button class="b go" id="ovB"></button>
+    <button class="b alt" id="ovB2" hidden></button>
+  </div>
+</div>
+
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+<script>
+(function(){
+  var p=document.getElementById('prog'),l=document.getElementById('load'),v=0;
+  var t=setInterval(function(){v+=12+Math.random()*10;p.style.width=Math.min(v,100)+'%';
+    if(v>=100){clearInterval(t);setTimeout(function(){l.classList.add('done')},300)}},180);
+})();
+</script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

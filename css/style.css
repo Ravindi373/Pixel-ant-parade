@@ -1,0 +1,31 @@
+:root{--bg:#fff3e0;--fg:#2d2a32;--panel:#fff;--card:#fff;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1b26;--fg:#f3eefc;--panel:#2a2736;--card:#2a2736;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{display:flex;align-items:center;gap:8px;margin:10px 0 6px}
+header img{width:32px;height:32px}
+h1{font-size:20px;margin:0}
+canvas{width:min(100vw,360px);height:auto;touch-action:manipulation;background:var(--panel);border-radius:16px;margin-top:6px}
+#bar{display:flex;gap:10px;align-items:center;margin:8px 0 14px}
+#msg{font-weight:700;min-width:140px;text-align:center}
+.b{border:0;border-radius:12px;padding:12px 20px;font-weight:700;font-size:16px;background:#3b82f6;color:#fff;cursor:pointer}
+.b.go{background:#2ed573;color:#10331d}.b.alt{background:#8e8ea0}
+.b:focus-visible,select:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+#chips{padding:4px 10px}
+/* loading */
+#load{position:fixed;inset:0;z-index:20;background:#2b1b3d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .5s}
+#load img{width:128px;height:128px;animation:bob 1.2s ease-in-out infinite}
+#load h1{font-size:30px}
+.track{width:200px;height:10px;border-radius:9px;background:#ffffff30;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4757,#ffd60a,#2ed573,#3b82f6);transition:width .2s}
+#load.done{opacity:0;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-8px)}}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:10;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
+.ov.hidden{display:none}
+.card{background:var(--card);color:var(--fg);border-radius:20px;padding:26px 22px;text-align:center;max-width:320px;width:100%;display:flex;flex-direction:column;gap:12px;animation:pop .25s}
+.card .i{font-size:48px}.card h2{margin:0}.card p{margin:0}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@media (prefers-reduced-motion:reduce){#load img,.card{animation:none}}
+#pwa{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:14px;text-align:center}
+#pwa[hidden],#ios[hidden]{display:none}

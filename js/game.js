@@ -14,9 +14,9 @@ function start(i){
     if(!ex.length)break;
     const pref=ex.filter(e=>e[2]==last),pool=pref.length&&Math.random()<L.pf?pref:ex;
     const p=pool[Math.floor(Math.random()*pool.length)];
-    seq.push(p[2]);last=p[2];t[p[0]][p[1]]='';
+    seq.push({c:p[2],r:p[0],k:p[1]});last=p[2];t[p[0]][p[1]]='';
   }
-  const boxes=[];seq.forEach(c=>{const b=boxes[boxes.length-1];if(b&&b.c==c&&b.n<L.m)b.n++;else boxes.push({c,n:1})});
+  const boxes=[];seq.forEach(q=>{const b=boxes[boxes.length-1];if(b&&b.c==q.c&&b.n<L.m){b.n++;b.cells.push([q.r,q.k])}else boxes.push({c:q.c,n:1,cells:[[q.r,q.k]]})});
   const columns=Array.from({length:L.c},()=>[]);boxes.forEach((b,k)=>columns[k%L.c].push(b));
   const cs=Math.min(320/cols,250/rows);
   S={i,L,g,rows,cols,res:g.map(r=>r.map(()=>false)),columns,slots:Array(L.s).fill(null),ants:[],state:'play',cs,ox:(W-cs*cols)/2,oy:15+(250-cs*rows)/2,chk:0};
@@ -33,13 +33,15 @@ function target(color,fx,fy){
     }}));
   return best;
 }
+/* each box owns specific blocks; an ant takes one as soon as it is on the outside edge */
+function tgt(s){for(let q=0;q<s.cells.length;q++){const r=s.cells[q][0],c=s.cells[q][1];if(exposed(S.g,r,c)){s.cells.splice(q,1);return[r,c]}}return null}
 function update(dt){
   if(S.state!='play')return;
   S.slots.forEach((s,k)=>{
     if(!s)return;
     s.t-=dt;
     if(s.left>0&&s.t<=0){
-      const tg=target(s.c,slotX(k),SY);
+      const tg=tgt(s);
       if(tg){S.res[tg[0]][tg[1]]=true;s.left--;s.out++;s.t=.14;
         S.ants.push({x:slotX(k),y:SY,r:tg[0],c:tg[1],k,c0:s.c,ph:0})}
     }
@@ -62,7 +64,7 @@ function update(dt){
   if(S.chk>.5&&S.state=='play'){
     S.chk=0;
     if(!S.ants.length){
-      const canSpawn=S.slots.some((s,k)=>s&&s.left>0&&target(s.c,0,0));
+      const canSpawn=S.slots.some(s=>s&&s.cells.some(q=>exposed(S.g,q[0],q[1])));
       const canTap=S.slots.some(s=>!s)&&S.columns.some(c=>c.length);
       if(!canSpawn&&!canTap){S.state='lose';msg.textContent='Stuck!';setTimeout(onLose,600)}
     }
@@ -105,7 +107,7 @@ cv.addEventListener('pointerdown',e=>{
   if(y<385)return;
   const j=Math.floor(x/(W/S.columns.length)),col=S.columns[j],k=S.slots.indexOf(null);
   if(!col||!col.length||k<0){if(k<0)msg.textContent='All slots busy!';return}
-  const bx=col.shift();S.slots[k]={c:bx.c,left:bx.n,out:0,t:0};msg.textContent='Go, ants!';
+  const bx=col.shift();S.slots[k]={c:bx.c,left:bx.n,out:0,t:0,cells:bx.cells.slice()};msg.textContent='Go, ants!';
 });
 const chips=document.getElementById('chips');
 document.getElementById('rs').onclick=()=>start(S.i);
@@ -151,14 +153,15 @@ function showMap(){
   m.hidden=false;
   document.getElementById('prog2').textContent='Completed '+p+' of '+N;
   let pts=[],nodes='';
-  for(let i=0;i<N;i++){
-    const x=50+Math.sin(i*.9)*30,y=(N-1-i)*GAP+44;
+  const S0=Math.max(0,Math.min(p,N-1)-60),E0=Math.min(N,S0+120);
+  for(let i=S0;i<E0;i++){
+    const x=50+Math.sin(i*.9)*30,y=(E0-1-i)*GAP+44;
     pts.push(x.toFixed(1)+','+y);
     const st=i<p?'done':i==p?'cur':'lock';
     nodes+='<button class="node '+st+'" style="left:'+x.toFixed(1)+'%;top:'+y+'px" data-i="'+i+'"'+(st=='lock'?' disabled':'')+
       ' aria-label="Level '+(i+1)+(st=='done'?', completed':st=='lock'?', locked':'')+'">'+(i+1)+(st=='done'?'<b>✓</b>':st=='lock'?'<b>🔒</b>':'')+'</button>';
   }
-  const H=N*GAP+60;
+  const H=(E0-S0)*GAP+60;
   road.style.height=H+'px';
   road.innerHTML='<svg viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+pts.join(' ')+'"/></svg>'+nodes;
   road.onclick=e=>{const b=e.target.closest('.node');if(b&&!b.disabled)go(+b.dataset.i)};

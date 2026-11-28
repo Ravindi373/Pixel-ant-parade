@@ -1,16 +1,16 @@
 # Pixel Ant Parade
 
-A colorful ant-and-pixel-art puzzle with 150 levels, built with plain HTML, CSS and JavaScript (no build step).
+A colorful ant-and-pixel-art puzzle with 2000 levels, built with plain HTML, CSS and JavaScript (no build step).
 
 ## How to play
 Tap a box to send its ants to the picture. Ants carry away blocks of their own color, but only blocks on the outside edge. Only a few boxes can work at once, so choose the tap order carefully. Clear the whole picture to win. If the ants get stuck, tap **Retry**.
 
 ## Features
 - Loading screen with logo and name
-- 150 generated levels (13 patterns, 6 shapes, 4 to 8 colors per level)
-- Easy (1-10), Medium (11-40), Hard (41-100), Expert (101-150)
+- 2000 generated levels (13 patterns, 6 shapes, 4 to 8 colors per level)
+- Levels 1-2 are simple warm-ups. From level 3 every level is hard: 2 slots, hidden boxes, 6-8 colors and pictures up to 13x13
 - Road map after loading: levels unlock one at a time (done = green, current = yellow, locked = gray). **Next level** and **Road map** buttons appear only after you complete a level, and a fail gives **Retry** and **Road map**
-- Congratulations screen with **Next level**, fail screen with **Retry**, and a finish screen after level 150
+- Congratulations screen with **Next level**, fail screen with **Retry**, and a finish screen after level 2000
 - Progress saved in the browser
 - Installable PWA: works offline, has an install button, and runs full screen from the home screen
 

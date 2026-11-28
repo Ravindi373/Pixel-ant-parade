@@ -21,7 +21,7 @@ function start(i){
   const cs=Math.min(320/cols,250/rows);
   S={i,L,g,rows,cols,res:g.map(r=>r.map(()=>false)),columns,slots:Array(L.s).fill(null),ants:[],state:'play',cs,ox:(W-cs*cols)/2,oy:15+(250-cs*rows)/2,chk:0};
   conf=[];hideOv();msg.textContent='Tap a box to send ants!';
-  sel.value=i;try{localStorage.setItem('antlvl',i)}catch(e){}
+  chips.textContent='Level '+(i+1)+' / '+LV.length+(i<10?' (Easy)':i<40?' (Medium)':i<100?' (Hard)':' (Expert)');try{localStorage.setItem('antlvl',i)}catch(e){}
 }
 const slotX=k=>W/S.slots.length*(k+.5),SY=342;
 function target(color,fx,fy){
@@ -108,11 +108,7 @@ cv.addEventListener('pointerdown',e=>{
   const bx=col.shift();S.slots[k]={c:bx.c,left:bx.n,out:0,t:0};msg.textContent='Go, ants!';
 });
 const chips=document.getElementById('chips');
-const sel=document.createElement('select');sel.style.cssText='font:700 15px system-ui;padding:6px 10px;border-radius:10px';
-LV.forEach((_,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Level '+(i+1)+' / '+LV.length+(i<10?' · Easy':i<40?' · Medium':i<100?' · Hard':' · Expert');sel.appendChild(o)});
-sel.onchange=()=>start(+sel.value);chips.appendChild(sel);
 document.getElementById('rs').onclick=()=>start(S.i);
-document.getElementById('nx').onclick=()=>start((S.i+1)%LV.length);
 let t0=performance.now();
 function loop(t){const dt=Math.min((t-t0)/1000,.05);t0=t;update(dt);draw(dt);requestAnimationFrame(loop)}
 let first=0;try{first=Math.min(LV.length-1,+localStorage.getItem('antlvl')||0)}catch(e){}

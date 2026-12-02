@@ -27,7 +27,7 @@ The Pixel Ant Parade icon appears on your home screen. It opens full screen and 
 Tip: open the game from the home screen icon after installing, because progress is saved separately for the browser and the installed app.
 
 ## How the ants work
-When you tap a box, all of its ants go out. Each ant takes any free block of the box color from the outside edge of the picture. If the blocks of that color are covered by other colors, that box simply waits, and the other boxes keep working. Every level is test-played before it starts, so it can always be finished.
+When you tap a box, all of its ants go out. Each ant takes any free block of the box color from the outside edge of the picture. A block is free only when a clear line reaches it from outside the picture. If the blocks of that color are covered by other colors, the ants still come out, walk up to the picture and wait at the blocker. As soon as another box clears a line, they go in. The waiting box keeps its slot, and the other boxes keep working. Every level is test-played before it starts, so it can always be finished.
 
 ## How to play
 Tap a box to send its ants to the picture. Ants carry away blocks of their own color, but only blocks on the outside edge. Only a few boxes can work at once, so choose the tap order carefully. Clear the whole picture to win. If the ants get stuck, tap **Retry**.
@@ -38,6 +38,7 @@ Tap a box to send its ants to the picture. Ants carry away blocks of their own c
 - Modern look: glossy 3D tiles, shaded blocks, ant sprites that walk and carry blocks, gradient background and a level ribbon with Easy/Hard tag
 - Creative pixel-art pictures (fox, cat, panda, owl, heart, flower, butterfly, mushroom, rocket, ice cream, penguin, robot, house, tree, fish, star, car, sun, rainbow) in many color schemes, up to 40x40 blocks
 - Levels 1-2 are small and simple. From level 3 every level is a big, hard picture: 3 slots, hidden boxes, and boxes holding up to 80 ants
+- Themed road map: 8 worlds (Sunny Meadow, Mushroom Grove, Sugar Dunes, Frosty Peaks, Crystal Caves, Sunset Canyon, Ocean Shore, Starry Night) of 20 levels each, with scenery, ribbons, a winding path, crowns on every 10th level and 1 to 3 stars per level (3 stars = no retries)
 - Road map after loading: levels unlock one at a time (done = green, current = yellow, locked = gray). **Next level** and **Road map** buttons appear only after you complete a level, and a fail gives **Retry** and **Road map**
 - Congratulations screen with **Next level**, fail screen with **Retry**, and a finish screen after level 2000
 - Progress saved in the browser

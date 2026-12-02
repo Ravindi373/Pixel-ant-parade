@@ -3,29 +3,36 @@ const W=360,H=640,dpr=Math.min(devicePixelRatio||1,2);
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
 const msg=document.getElementById('msg');
-let S,conf=[];
+let S,conf=[];const triesLv={};
 const rr=(x,y,w,h,r,f,st)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(f){ctx.fillStyle=f;ctx.fill()}if(st){ctx.strokeStyle=st;ctx.lineWidth=2;ctx.stroke()}};
-function exposed(g,r,c){return[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const y=r+a,x=c+b;return y<0||x<0||y>=g.length||x>=g[0].length||g[y][x]===''})}
+/* a block is free when a clear line reaches it from outside the picture (empty pockets that are closed in do not count) */
+const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+function exposed(op,r,c){const R=op.length,C=op[0].length;for(const d of D4){const y=r+d[0],x=c+d[1];if(y<0||x<0||y>=R||x>=C||op[y][x])return true}return false}
+function floodOpen(g,op,q){while(q.length){const p=q.pop();for(const d of D4){const y=p[0]+d[0],x=p[1]+d[1];if(y>=0&&x>=0&&y<g.length&&x<g[0].length&&g[y][x]===''&&!op[y][x]){op[y][x]=true;q.push([y,x])}}}}
+function openMap(g){const R=g.length,C=g[0].length,op=g.map(r=>r.map(()=>false)),q=[];const add=(y,x)=>{if(g[y][x]===''&&!op[y][x]){op[y][x]=true;q.push([y,x])}};
+  for(let y=0;y<R;y++){add(y,0);add(y,C-1)}for(let x=0;x<C;x++){add(0,x);add(R-1,x)}floodOpen(g,op,q);return op}
+function clearCell(g,op,r,c){g[r][c]='';const R=g.length,C=g[0].length;
+  if(r==0||c==0||r==R-1||c==C-1||D4.some(d=>{const y=r+d[0],x=c+d[1];return y>=0&&x>=0&&y<R&&x<C&&op[y][x]})){op[r][c]=true;floodOpen(g,op,[[r,c]])}}
 let SIM=false;
 function make(i){
   const L=LV[i],g=L.r.map(r=>[...r].map(ch=>ch=='.'?'':ch));
-  const rows=g.length,cols=g[0].length,t=g.map(r=>r.slice()),seq=[];let last='';
+  const rows=g.length,cols=g[0].length,t=g.map(r=>r.slice()),seq=[];let last='';const ot=openMap(t);
   for(;;){
-    let ex=[];t.forEach((row,r)=>row.forEach((v,c)=>{if(v&&exposed(t,r,c))ex.push([r,c,v])}));
+    let ex=[];t.forEach((row,r)=>row.forEach((v,c)=>{if(v&&exposed(ot,r,c))ex.push([r,c,v])}));
     if(!ex.length)break;
     const pref=ex.filter(e=>e[2]==last);let pool=pref;
     if(!pref.length||Math.random()>L.pf){const cn={};ex.forEach(e=>cn[e[2]]=(cn[e[2]]||0)+1);const ks=Object.keys(cn).sort((a,b)=>cn[b]-cn[a]);const pk=Math.random()<.7?ks[0]:ks[Math.floor(Math.random()*ks.length)];pool=ex.filter(e=>e[2]==pk)}
     const p=pool[Math.floor(Math.random()*pool.length)];
-    seq.push({c:p[2],r:p[0],k:p[1]});last=p[2];t[p[0]][p[1]]='';
+    seq.push({c:p[2],r:p[0],k:p[1]});last=p[2];clearCell(t,ot,p[0],p[1]);
   }
   const boxes=[];seq.forEach(q=>{const b=boxes[boxes.length-1];if(b&&b.c==q.c&&b.n<L.m){b.n++;b.cells.push([q.r,q.k])}else boxes.push({c:q.c,n:1,cells:[[q.r,q.k]]})});
   const columns=Array.from({length:L.c},()=>[]);boxes.forEach((b,k)=>columns[k%L.c].push(b));
   const cs=Math.min(340/cols,318/rows);
-  return {i,L,g,rows,cols,res:g.map(r=>r.map(()=>false)),columns,slots:Array(L.s).fill(null),ants:[],state:'play',cs,ox:(W-cs*cols)/2,oy:8+(318-cs*rows)/2,chk:0,ar:Math.max(2.5,cs*.42),dirty:true,bc:null,cnt:g.flat().filter(v=>v).length};
+  return {i,L,g,rows,cols,res:g.map(r=>r.map(()=>false)),columns,slots:Array(L.s).fill(null),ants:[],state:'play',cs,ox:(W-cs*cols)/2,oy:8+(318-cs*rows)/2,chk:0,ar:Math.max(2.5,cs*.42),dirty:true,bc:null,cnt:g.flat().filter(v=>v).length,op:openMap(g)};
 }
 /* Ants collect ANY free block of their box color. Before a level is shown, it is test-played
    (boxes tapped in the intended order) and re-shuffled until it can really be finished. */
-function cloneS(a){return Object.assign({},a,{g:a.g.map(r=>r.slice()),res:a.res.map(r=>r.slice()),columns:a.columns.map(c=>c.map(b=>Object.assign({},b))),slots:a.slots.slice(),ants:[]})}
+function cloneS(a){return Object.assign({},a,{g:a.g.map(r=>r.slice()),res:a.res.map(r=>r.slice()),columns:a.columns.map(c=>c.map(b=>Object.assign({},b))),slots:a.slots.slice(),ants:[],op:a.op.map(r=>r.slice())})}
 function solvable(st){
   const keep=S;S=cloneS(st);SIM=true;let ok=false;
   try{
@@ -35,7 +42,7 @@ function solvable(st){
         let j=-1;for(let a=0;a<S.columns.length;a++){const c=(ct+a)%S.columns.length;if(S.columns[c].length){j=c;break}}
         if(j>=0){ct=j+1;const bx=S.columns[j].shift();S.slots[0]={c:bx.c,left:bx.n,out:0,t:0,cells:bx.cells}}
         else break;
-      }else if(!S.ants.length&&S.slots[0]&&S.slots[0].left>0&&!target(S.slots[0].c,0,0))break;
+      }else if(S.slots.some(Boolean)&&blocked())break;
       update(.05);
     }
     ok=S.state==='win';
@@ -52,14 +59,27 @@ const slotX=k=>W/S.slots.length*(k+.5),SY=368;
 function target(color,fx,fy){
   let best=null,bd=1e9;
   S.g.forEach((row,r)=>row.forEach((v,c)=>{
-    if(v===color&&!S.res[r][c]&&exposed(S.g,r,c)){
+    if(v===color&&!S.res[r][c]&&exposed(S.op,r,c)){
       const d=Math.hypot(S.ox+c*S.cs-fx,S.oy+r*S.cs-fy);
       if(d<bd){bd=d;best=[r,c]}
     }}));
   return best;
 }
 /* an ant takes any free block of its color; blocks this box was built around come first */
-function pick(s,k){for(const q of s.cells){const r=q[0],c=q[1];if(S.g[r][c]===s.c&&!S.res[r][c]&&exposed(S.g,r,c))return[r,c]}return target(s.c,slotX(k),SY)}
+function pick(s,k){for(const q of s.cells){const r=q[0],c=q[1];if(S.g[r][c]===s.c&&!S.res[r][c]&&exposed(S.op,r,c))return[r,c]}return target(s.c,slotX(k),SY)}
+/* ants that cannot reach a block yet walk up to the picture and wait at the blocker */
+function nearestCell(color,fx,fy){let best=null,bd=1e9;S.g.forEach((row,r)=>row.forEach((v,c)=>{if(v===color){const d=Math.hypot(S.ox+(c+.5)*S.cs-fx,S.oy+(r+.5)*S.cs-fy);if(d<bd){bd=d;best=[r,c]}}}));return best}
+function waitPos(a,s){
+  const fx=a.x,fy=a.y,cell=nearestCell(s.c,fx,fy);
+  if(!cell){a.wx=fx;a.wy=fy-60;a.wang=-1.57;return}
+  const cx=S.ox+(cell[1]+.5)*S.cs,cy=S.oy+(cell[0]+.5)*S.cs,len=Math.hypot(cx-fx,cy-fy),n=Math.max(2,Math.ceil(len/(S.cs/3)));
+  let bx=fx,by=fy;
+  for(let i=1;i<=n;i++){const x=fx+(cx-fx)*i/n,y=fy+(cy-fy)*i/n,c=Math.floor((x-S.ox)/S.cs),r=Math.floor((y-S.oy)/S.cs);
+    if(r>=0&&c>=0&&r<S.rows&&c<S.cols&&S.g[r][c]!=='')break;bx=x;by=y}
+  const ux=(fx-cx)/len,uy=(fy-cy)/len,k=S.ants.filter(b=>b.ph===-1&&b.k===a.k).length,sd=(k%5-2)*S.ar*1.8,bk=(Math.floor(k/5)%4)*S.ar*2;
+  a.wx=bx-uy*sd+ux*bk;a.wy=by+ux*sd+uy*bk;a.wang=Math.atan2(cy-by,cx-bx);
+}
+function blocked(){return !S.ants.some(a=>a.ph>=0)&&!S.slots.some(s=>s&&s.left>0)&&!S.ants.some(a=>{if(a.ph!==-1)return false;const s=S.slots[a.k];return s&&pick(s,a.k)})}
 function update(dt){
   if(S.state!='play')return;
   S.ants.forEach(a=>{a.px=a.x;a.py=a.y});
@@ -68,17 +88,20 @@ function update(dt){
     s.t-=dt;
     while(s.left>0&&s.t<=0){
       const tg=pick(s,k);
-      if(!tg){s.t=0;break}
-      S.res[tg[0]][tg[1]]=true;s.left--;s.out++;s.t+=.045;
-      S.ants.push({x:slotX(k),y:SY,px:slotX(k),py:SY,r:tg[0],c:tg[1],k,c0:s.c,ph:0})
+      s.left--;s.out++;s.t+=.045;
+      const a={x:slotX(k),y:SY,px:slotX(k),py:SY,k,c0:s.c};
+      if(tg){S.res[tg[0]][tg[1]]=true;a.r=tg[0];a.c=tg[1];a.ph=0}else{a.ph=-1;waitPos(a,s)}
+      S.ants.push(a)
     }
   });
+  S.ants.forEach(a=>{if(a.ph===-1){const s=S.slots[a.k],tg=s&&pick(s,a.k);if(tg){S.res[tg[0]][tg[1]]=true;a.r=tg[0];a.c=tg[1];a.ph=0}}});
   S.ants.forEach(a=>{
-    const tx=a.ph?slotX(a.k):S.ox+(a.c+.5)*S.cs,ty=a.ph?SY:S.oy+(a.r+.5)*S.cs;
+    const w=a.ph===-1,tx=w?a.wx:a.ph?slotX(a.k):S.ox+(a.c+.5)*S.cs,ty=w?a.wy:a.ph?SY:S.oy+(a.r+.5)*S.cs;
     const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),st=330*dt;
     if(d<=st){
       a.x=tx;a.y=ty;
-      if(!a.ph){S.g[a.r][a.c]='';S.cnt--;S.dirty=true;a.ph=1}
+      if(w)a.ang=a.wang;
+      else if(!a.ph){clearCell(S.g,S.op,a.r,a.c);S.cnt--;S.dirty=true;a.ph=1}
       else{a.done=true;const s=S.slots[a.k];if(s)s.out--}
     }else{a.ang=Math.atan2(dy,dx);a.x+=dx/d*st;a.y+=dy/d*st}
   });
@@ -90,11 +113,8 @@ function update(dt){
   S.chk+=dt;
   if(S.chk>.5&&S.state=='play'){
     S.chk=0;
-    if(!S.ants.length){
-      const canSpawn=S.slots.some(s=>s&&s.left>0&&target(s.c,0,0));
-      const canTap=S.slots.some(s=>!s)&&S.columns.some(c=>c.length);
-      if(!canSpawn&&!canTap){S.state='lose';if(!SIM){msg.textContent='Stuck!';setTimeout(onLose,600)}}
-    }
+    const canTap=S.slots.some(s=>!s)&&S.columns.some(c=>c.length);
+    if(blocked()&&!canTap){S.state='lose';if(!SIM){msg.textContent='Stuck!';setTimeout(onLose,600)}}
   }
 }
 /* ---------- modern look: glossy 3D tiles, shaded blocks, real ant sprites ---------- */
@@ -150,7 +170,7 @@ function draw(dt){
     ctx.beginPath();ctx.ellipse(-r*1.15,0,r*.95,r*.75,0,0,7);ctx.fill();ctx.stroke();
     ctx.fillStyle=dk;ctx.beginPath();ctx.arc(0,0,r*.6,0,7);ctx.fill();
     ctx.beginPath();ctx.arc(r*.95,0,r*.55,0,7);ctx.fill();ctx.restore();
-    if(a.ph){const z=S.cs,bx=ax-z/2,by=ay-r-z;ctx.fillStyle=PAL[a.c0];ctx.fillRect(bx,by,z,z);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(bx,by,z,Math.max(1,z*.26));ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.strokeRect(bx,by,z,z)}
+    if(a.ph===1){const z=S.cs,bx=ax-z/2,by=ay-r-z;ctx.fillStyle=PAL[a.c0];ctx.fillRect(bx,by,z,z);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(bx,by,z,Math.max(1,z*.26));ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.strokeRect(bx,by,z,z)}
   });
   conf.forEach(p=>{p.vy+=700*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,7,7)});
   conf=conf.filter(p=>p.y<H);
@@ -164,7 +184,7 @@ cv.addEventListener('pointerdown',e=>{
   const bx=col.shift();S.slots[k]={c:bx.c,left:bx.n,out:0,t:0,cells:bx.cells.slice()};msg.textContent='Go, ants!';
 });
 const chips=document.getElementById('chips');
-document.getElementById('rs').onclick=()=>start(S.i);
+document.getElementById('rs').onclick=()=>{triesLv[S.i]=(triesLv[S.i]||0)+1;start(S.i)};
 let t0=performance.now();
 /* fixed logic step (the level self-test uses the same step), ants are smoothed between steps when drawn */
 const STEP=.05;let acc=0,alpha=0;
@@ -184,44 +204,25 @@ function showOv(icon,title,text,b1,f1,b2,f2){
 }
 function hideOv(){ovEl().classList.add('hidden')}
 function onWin(){
-  setProg(S.i+1);
+  setProg(S.i+1);const tr=triesLv[S.i]||0,stars=tr==0?3:tr<=2?2:1;delete triesLv[S.i];setStar(S.i,stars);const sx='⭐'.repeat(stars)+'☆'.repeat(3-stars);
   if(S.i===LV.length-1)
     showOv('🏆','You finished the game!','All '+LV.length+' levels are complete. The colony is proud of you.','Road map',showMap,'Replay last level',()=>start(S.i));
   else
-    showOv('🎉','Congratulations!','Level '+(S.i+1)+' complete.','Next level',()=>start(S.i+1),'Road map',showMap);
+    showOv('🎉','Congratulations!','Level '+(S.i+1)+' complete. '+sx,'Next level',()=>start(S.i+1),'Road map',showMap);
 }
 function onLose(){
+  triesLv[S.i]=(triesLv[S.i]||0)+1;
   showOv('🐜','Level failed','The ants got stuck. Try a different tap order.','Retry',()=>start(S.i),'Road map',showMap);
 }
 
 /* ---------- road map: levels unlock one by one ---------- */
 function getProg(){try{return Math.min(LV.length,+localStorage.getItem('antprog')||0)}catch(e){return 0}}
 function setProg(n){try{if(n>getProg())localStorage.setItem('antprog',n)}catch(e){}}
+function getStars(){try{return JSON.parse(localStorage.getItem('antstars')||'{}')}catch(e){return{}}}
+function setStar(i,n){try{const o=getStars();if(!o[i]||n>o[i])o[i]=n;localStorage.setItem('antstars',JSON.stringify(o))}catch(e){}}
 function go(i){
   document.getElementById('map').hidden=true;
   document.getElementById('game').hidden=false;
   start(i);
 }
-function showMap(){
-  hideOv();
-  document.getElementById('game').hidden=true;
-  const m=document.getElementById('map'),road=document.getElementById('road'),p=getProg(),N=LV.length,GAP=78;
-  m.hidden=false;
-  document.getElementById('prog2').textContent='Completed '+p+' of '+N;
-  let pts=[],nodes='';
-  const S0=Math.max(0,Math.min(p,N-1)-60),E0=Math.min(N,S0+120);
-  for(let i=S0;i<E0;i++){
-    const x=50+Math.sin(i*.9)*30,y=(E0-1-i)*GAP+44;
-    pts.push(x.toFixed(1)+','+y);
-    const st=i<p?'done':i==p?'cur':'lock';
-    nodes+='<button class="node '+st+'" style="left:'+x.toFixed(1)+'%;top:'+y+'px" data-i="'+i+'"'+(st=='lock'?' disabled':'')+
-      ' aria-label="Level '+(i+1)+(st=='done'?', completed':st=='lock'?', locked':'')+'">'+(i+1)+(st=='done'?'<b>✓</b>':st=='lock'?'<b>🔒</b>':'')+'</button>';
-  }
-  const H=(E0-S0)*GAP+60;
-  road.style.height=H+'px';
-  road.innerHTML='<svg viewBox="0 0 100 '+H+'" preserveAspectRatio="none"><polyline points="'+pts.join(' ')+'"/></svg>'+nodes;
-  road.onclick=e=>{const b=e.target.closest('.node');if(b&&!b.disabled)go(+b.dataset.i)};
-  const t=road.querySelector('.cur')||road.querySelector('.node');
-  if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'});
-}
-document.getElementById('mp').onclick=showMap;
+document.getElementById('mp').onclick=()=>showMap();
